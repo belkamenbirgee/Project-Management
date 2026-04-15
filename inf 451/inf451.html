@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniClubs Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; 
+        }
+        .section-container {
+            display: none; 
+        }
+        .active-section {
+            display: block;
+        }
+        .active-link {
+            border-bottom: 2px solid #2563eb; 
+            color: #2563eb;
+            font-weight: 600;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 10px -3px rgba(0, 0, 0, 0.1), 0 3px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+        }
+        select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23374151' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-color': '#2563eb',
+                        'primary-dark': '#1d4ed8',  
+                        'cta-dark': '#111827', 
+                        'cta-dark-hover': '#1f2937',
+                    }
+                }
+            }
+        }
+    </script>
+
+   
+    <header class="shadow-lg bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+               
+                <a href="#" class="text-2xl font-extrabold text-primary-color" onclick="navigateTo('home'); return false;">
+                    UniClubs
+                </a>
+
+               
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" id="nav-home" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1 active-link" onclick="navigateTo('home'); return false;">Home</a>
+                    <a href="#" id="nav-clubs" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1" onclick="navigateTo('clubs'); return false;">Clubs</a>
+                    <a href="#" id="nav-events" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1" onclick="navigateTo('events'); return false;">Events</a>
+                    
+                    <a href="#" id="nav-dashboard" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1 hidden" onclick="navigateToDashboard(); return false;">Dashboard</a>
+
+                    <a href="#" id="nav-about" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1" onclick="navigateTo('about'); return false;">About Us</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <span id="user-status" class="text-sm font-medium text-gray-600 hidden"></span>
+                    
+                    <div id="auth-actions" class="flex items-center space-x-3">
+                        <button class="hidden md:inline-flex px-4 py-2 border border-gray-300 text-sm font-medium rounded-full text-gray-700 bg-white hover:bg-gray-100 transition duration-300" onclick="showAuthModal('login')"> Login </button>
+                         <button class="hidden md:inline-flex px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-md text-white bg-cta-dark hover:bg-cta-dark-hover transition duration-300" onclick="showAuthModal('register')"> Register </button>
+                    </div>
+
+                   
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100" aria-label="Toggle menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg pb-2">
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('home'); toggleMobileMenu(); return false;">Home</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('clubs'); toggleMobileMenu(); return false;">Clubs</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('events'); toggleMobileMenu(); return false;">Events</a>
+            <a href="#" id="mobile-nav-dashboard" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hidden" onclick="navigateToDashboard(); toggleMobileMenu(); return false;">Dashboard</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('about'); toggleMobileMenu(); return false;">About Us</a>
+            <button class="w-full text-left px-4 py-2 text-sm font-medium text-white bg-cta-dark hover:bg-cta-dark-hover transition duration-300 mt-2" onclick="showAuthModal('login'); toggleMobileMenu();">
+                Login/Register
+            </button>
+        </div>
+    </header>
+
+    
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <div id="message-box" class="fixed top-20 right-4 bg-primary-color text-white p-4 rounded-lg shadow-xl hidden transition-opacity duration-300 z-[100] opacity-0">
+            <span id="message-content"></span>
+            <button class="ml-4 font-bold" onclick="closeMessageBox()">Close</button>
+        </div>
+
+        
+        <section id="home" class="section-container active-section pt-10 pb-20">
+            <div id="home-content-guest" class="text-center">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 mb-4 leading-tight">
+                    Discover Amazing <span class="text-primary-color">University Clubs</span> 
+                </h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-10">
+                    Join vibrant communities, attend exciting events, and make lasting connections with fellow students who share your passions. 
+                </p>
+                <div class="flex justify-center space-x-4 mb-20">
+                    <button class="bg-cta-dark text-white px-8 py-3 rounded-full text-lg font-semibold shadow-lg hover:bg-cta-dark-hover transition duration-300 transform hover:scale-105" onclick="showAuthModal('register')">
+                        Get Started
+                    </button>
+                    <button class="bg-white border border-gray-300 text-gray-700 px-8 py-3 rounded-full text-lg font-semibold shadow-md hover:bg-gray-100 transition duration-300 transform hover:scale-105" onclick="navigateTo('events'); return false;">
+                        Browse Events
+                    </button>
+                </div>
+
+               
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-20">
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col items-center text-center transition duration-300 card-hover">
+                        <svg class="w-12 h-12 text-primary-color mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-4 4V3m0 16h8M4 7h16M4 19h16M4 12h16"></path></svg>
+                        <p class="text-4xl font-bold text-gray-900 mb-1">0</p>
+                        <p class="text-base text-gray-500">Upcoming Events</p>
+                    </div>
+                  
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col items-center text-center transition duration-300 card-hover">
+                        <svg class="w-12 h-12 text-green-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h-4M5 20h4M5 12h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 012-2zM4 9a2 2 0 110-4 2 2 0 010 4zM20 9a2 2 0 110-4 2 2 0 010 4zM12 4a2 2 0 110-4 2 2 0 010 4z"></path></svg>
+                        <p class="text-4xl font-bold text-gray-900 mb-1">0</p>
+                        <p class="text-base text-gray-500">Total Registrations</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col items-center text-center transition duration-300 card-hover">
+                        <svg class="w-12 h-12 text-purple-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.152A1.405 1.405 0 0112 3.232c.319.349.617.744.898 1.157l2.872 4.14A2.08 2.08 0 0116 13c0 1.1-.9 2-2 2h-4c-1.1 0-2-.9-2-2a2.08 2.08 0 01.181-1.464l2.872-4.14c.281-.413.58-.808.898-1.157a1.405 1.405 0 01.951-1.08zM12 19a7 7 0 100-14 7 7 0 000 14zM12 15a3 3 0 100-6 3 3 0 000 6z"></path></svg>
+                        <p class="text-4xl font-bold text-gray-900 mb-1">0</p>
+                        <p class="text-base text-gray-500">Active Clubs</p>
+                    </div>
+                </div>
+
+                <div class="mt-10">
+                    <div class="flex justify-between items-center mb-6 border-b pb-2">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-primary-color" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8"></path></svg>
+                            This Week's Events
+                        </h2>
+                        <button class="text-sm font-medium text-gray-700 border border-gray-300 px-3 py-1 rounded-full hover:bg-gray-100 transition" onclick="navigateTo('events'); return false;">
+                            View All Events
+                        </button>
+                    </div>
+                
+                    <div class="bg-white p-12 rounded-xl shadow-md text-center text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-4 4V3m0 16h8M4 7h16M4 19h16M4 12h16M4 19v-5a2 2 0 012-2h12a2 2 0 012 2v5"></path></svg>
+                        <p class="text-lg font-medium mb-2">No upcoming events this week</p>
+                        <p class="mb-4">Check back later or browse all events</p>
+                        <button class="bg-cta-dark text-white px-6 py-2 rounded-lg font-semibold hover:bg-cta-dark-hover transition" onclick="navigateTo('events'); return false;">
+                            Browse All Events
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div id="home-content-organizer" class="hidden"></div>
+        </section>
+
+        <section id="clubs" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2">University Clubs</h2>
+            <p class="text-sm font-medium text-gray-600 mb-6">5 Active Clubs</p>
+
+            <div class="bg-white p-4 rounded-xl shadow-md mb-8 border border-gray-100">
+                <div class="flex flex-wrap md:flex-nowrap gap-4 mb-4">
+                  
+                    <div class="relative w-full md:w-1/4">
+                        <input type="text" placeholder="Search clubs..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <svg class="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                  
+                    <div class="relative w-full md:w-auto md:flex-grow flex flex-wrap sm:flex-nowrap gap-4">
+                        <select class="w-full sm:w-1/2 p-3 border border-gray-300 rounded-lg bg-white cursor-pointer">
+                            <option>All Categories</option>
+                            <option>Academic</option>
+                            <option>Arts</option>
+                        </select>
+                        <select class="w-full sm:w-1/2 p-3 border border-gray-300 rounded-lg bg-white cursor-pointer">
+                            <option>Most Members</option>
+                            <option>Newest</option>
+                            <option>A-Z</option>
+                        </select>
+                    </div>
+                    <div class="hidden md:flex items-center text-sm text-gray-600 pl-4 whitespace-nowrap">
+                        Showing 5 clubs
+                    </div>
+                </div>
+                
+             
+                <div class="flex flex-wrap gap-2 text-sm pt-2 border-t border-gray-100">
+                    <span class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full cursor-pointer hover:bg-gray-300">Technology</span>
+                    <span class="px-3 py-1 bg-gray-100 rounded-full cursor-pointer hover:bg-gray-200">Arts</span>
+                    <span class="px-3 py-1 bg-gray-100 rounded-full cursor-pointer hover:bg-gray-200">Business</span>
+                    <span class="px-3 py-1 bg-gray-100 rounded-full cursor-pointer hover:bg-gray-200">Environment</span>
+                    <span class="px-3 py-1 bg-gray-100 rounded-full cursor-pointer hover:bg-gray-200">Academic</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover border border-gray-100">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-xl font-bold text-gray-900">Business Club</h3>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800">Business</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Led by Emma Watson</p>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        Develop entrepreneurial skills, network with industry professionals, and learn about modern business practices.
+                    </p>
+                    <button class="mt-4 w-full bg-primary-color text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition" onclick="alertMessage('MOCK: Joined Business Club!');">
+                        Join Club
+                    </button>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover border border-gray-100">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-xl font-bold text-gray-900">Tech Club</h3>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-color text-white">Technology</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Led by Sarah Chen</p>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        Explore the latest in technology, programming, and innovation.
+                    </p>
+                    <button class="mt-4 w-full bg-primary-color text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition" onclick="alertMessage('MOCK: Joined Tech Club!');">
+                        Join Club
+                    </button>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover border border-gray-100">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-xl font-bold text-gray-900">Environmental Club</h3>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800">Environment</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Led by David Green</p>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        Making our planet greener through sustainable practices, cleanup drives.
+                    </p>
+                    <button class="mt-4 w-full bg-primary-color text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition" onclick="alertMessage('MOCK: Joined Environmental Club!');">
+                        Join Club
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="events" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2">Club Events</h2>
+            
+            <div class="flex space-x-4 mb-6">
+                <button class="text-lg font-semibold text-primary-color border-b-2 border-primary-color pb-1" onclick="alertMessage('MOCK: Showing Upcoming Events.');">Upcoming</button>
+                <button class="text-lg font-semibold text-gray-500 hover:text-gray-700 transition" onclick="alertMessage('MOCK: Showing Past Events.');">Past Events</button>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-md mb-8 border border-gray-100">
+                <div class="flex flex-wrap md:flex-nowrap gap-4 mb-4">
+                    <div class="relative w-full md:w-1/4">
+                        <input type="text" placeholder="Search events..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <svg class="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <div class="relative w-full md:w-auto md:flex-grow flex flex-wrap sm:flex-nowrap gap-4">
+                        <select class="w-full sm:w-1/3 p-3 border border-gray-300 rounded-lg bg-white cursor-pointer" onchange="alertMessage('MOCK: Filtering by category: ' + this.value);">
+                            <option>All Clubs</option>
+                            <option>Tech Club</option>
+                            <option>Business Club</option>
+                        </select>
+                        <select class="w-full sm:w-1/3 p-3 border border-gray-300 rounded-lg bg-white cursor-pointer" onchange="alertMessage('MOCK: Filtering by time: ' + this.value);">
+                            <option>Date Ascending</option>
+                            <option>Date Descending</option>
+                        </select>
+                        <div class="flex w-full sm:w-1/3 border border-gray-300 rounded-lg overflow-hidden">
+                            <button class="w-1/2 bg-cta-dark text-white font-medium hover:bg-cta-dark-hover transition text-sm py-3" onclick="alertMessage('MOCK: Showing Upcoming Events.');">Upcoming</button>
+                            <button class="w-1/2 text-gray-700 font-medium hover:bg-gray-100 transition text-sm py-3" onclick="alertMessage('MOCK: Showing Past Events.');">Past</button>
+                        </div>
+                    </div>
+                    <div id="events-filter-actions-organizer" class="hidden flex items-center">
+                        <button class="bg-primary-color text-white px-4 py-2 rounded-lg font-bold hover:bg-primary-dark transition whitespace-nowrap" onclick="showNewEventForm()">
+                            + Create Event
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="new-event-form" class="hidden bg-white p-8 rounded-xl shadow-lg mb-8 border border-primary-color">
+                <h3 class="text-2xl font-bold text-gray-900 mb-6">Create New Event</h3>
+                <form onsubmit="handleNewEvent(event)">
+                    <div class="space-y-4">
+                        <label for="event-name" class="block text-sm font-medium text-gray-700">Event Name</label>
+                        <input type="text" id="event-name" placeholder="E.g., Spring Hackathon" required class="w-full p-3 border border-gray-300 rounded-lg">
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="event-date" class="block text-sm font-medium text-gray-700">Date</label>
+                                <input type="date" id="event-date" required class="w-full p-3 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="event-time" class="block text-sm font-medium text-gray-700">Time</label>
+                                <input type="time" id="event-time" required class="w-full p-3 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                        
+                        <label for="event-info" class="block text-sm font-medium text-gray-700">More Info (Description)</label>
+                        <textarea id="event-info" rows="3" placeholder="Detailed description, location, and requirements..." required class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-primary-color text-white p-3 rounded-lg text-lg font-semibold hover:bg-primary-dark transition"> Submit Event </button>
+                </form>
+            </div>
+            
+            <div id="event-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl shadow-lg transition duration-300 card-hover border border-gray-100 overflow-hidden">
+                    <div class="p-4 bg-primary-color text-white text-center font-bold">
+                        DEC 15, 2025
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Coding Workshop: Python Basics</h3>
+                        <p class="text-sm text-gray-600 mb-4">Hosted by: Tech Club</p>
+                        <p class="text-gray-700 mb-4 text-sm">
+                            A hands-on workshop covering fundamental Python concepts. Perfect for beginners.
+                        </p>
+                        <button class="w-full bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-600 transition" onclick="alertMessage('MOCK: Registered for Coding Workshop!');">
+                            Register Now
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg transition duration-300 card-hover border border-gray-100 overflow-hidden">
+                    <div class="p-4 bg-gray-500 text-white text-center font-bold">
+                        PAST EVENT
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">Annual Business Expo</h3>
+                        <p class="text-sm text-gray-600 mb-4">Hosted by: Business Club</p>
+                        <p class="text-gray-700 mb-4 text-sm">
+                            Networking event with local business leaders and alumni.
+                        </p>
+                        <button class="w-full bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium cursor-not-allowed" disabled>
+                            Event Concluded
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="student-dashboard" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-primary-color mb-2">Student Dashboard</h2>
+            <p class="text-xl text-gray-600 mb-8">Welcome back, <span id="student-dashboard-name">Student User</span>. Here is your personal overview.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-xl border border-gray-100">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">My Clubs (2 Active)</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
+                            <p class="font-semibold text-gray-700">Tech Club</p>
+                            <button class="bg-red-500 text-white px-4 py-1 rounded-full text-sm hover:bg-red-600" onclick="alertMessage('MOCK: Left Tech Club.')">Leave</button>
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
+                            <p class="font-semibold text-gray-700">Environmental Club</p>
+                            <button class="bg-red-500 text-white px-4 py-1 rounded-full text-sm hover:bg-red-600" onclick="alertMessage('MOCK: Left Environmental Club.')">Leave</button>
+                        </div>
+                    </div>
+                    <button class="mt-6 text-primary-color hover:text-primary-dark transition font-medium" onclick="navigateTo('clubs'); return false;">
+                        Explore More Clubs &rarr;
+                    </button>
+                </div>
+                
+                <div class="bg-white p-8 rounded-xl shadow-xl border-t-4 border-green-500">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Quick Stats</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between border-b pb-2">
+                            <span class="text-gray-600">Events Attended:</span>
+                            <span class="font-bold text-green-600">5</span>
+                        </div>
+                        <div class="flex justify-between border-b pb-2">
+                            <span class="text-gray-600">Pending Registrations:</span>
+                            <span class="font-bold text-yellow-600">1</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Total Membership:</span>
+                            <span class="font-bold text-primary-color">2 Clubs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-10 bg-white p-8 rounded-xl shadow-xl border border-gray-100">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Upcoming Events (My Registrations)</h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-primary-50 rounded-lg border border-primary-200 flex justify-between items-center">
+                        <div>
+                            <p class="font-semibold text-primary-color">Coding Workshop: Python Basics</p>
+                            <p class="text-sm text-gray-600">Dec 15, 2025 | Tech Club</p>
+                        </div>
+                        <button class="bg-yellow-500 text-white px-4 py-1 rounded-full text-sm hover:bg-yellow-600" onclick="alertMessage('MOCK: Registration cancelled.')">Cancel Registration</button>
+                    </div>
+                    <p class="text-gray-500 italic mt-4">No other upcoming events booked. Find more events on the <a href="#" onclick="navigateTo('events'); return false;" class="text-primary-color hover:underline">Events page</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="organizer-dashboard" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-red-600 mb-2">Organizer Dashboard</h2>
+            <p class="text-xl text-gray-600 mb-8">Welcome back, <span id="organizer-dashboard-name">Club Head Smith</span>. Manage your club's presence and activities.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+                <div class="bg-white p-8 rounded-xl shadow-xl border-t-4 border-primary-color lg:col-span-2">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Quick Actions</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <button class="bg-primary-color text-white p-4 rounded-lg font-bold text-sm hover:bg-primary-dark transition" onclick="showNewEventForm(); navigateTo('events');">
+                            + New Event
+                        </button>
+                        <button class="bg-yellow-500 text-gray-800 p-4 rounded-lg font-bold text-sm hover:bg-yellow-600 transition" onclick="alertMessage('MOCK: Viewing Membership Report...');">
+                            Membership Report
+                        </button>
+                        <button class="bg-gray-700 text-white p-4 rounded-lg font-bold text-sm hover:bg-gray-800 transition" onclick="alertMessage('MOCK: Opening Club Profile Editing view...');">
+                            Edit Club Profile
+                        </button>
+                        <button class="bg-green-500 text-white p-4 rounded-lg font-bold text-sm hover:bg-green-600 transition" onclick="alertMessage('MOCK: Contacting registered attendees...');">
+                            Contact Attendees
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-xl shadow-xl border-t-4 border-red-500">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Event Stats</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between border-b pb-2">
+                            <span class="text-gray-600">Total Events Hosted:</span>
+                            <span class="font-bold text-red-600">8</span>
+                        </div>
+                        <div class="flex justify-between border-b pb-2">
+                            <span class="text-gray-600">Total Registrations:</span>
+                            <span class="font-bold text-red-600">124</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Next Event:</span>
+                            <span class="font-bold text-red-600">Dec 15, 2025</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow-xl border border-gray-100">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Manage Events</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead>
+                            <tr>
+                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Event Name</th>
+                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Registered</th>
+                                <th class="px-6 py-3 bg-gray-50 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Coding Workshop: Python</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Dec 15, 2025</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">34</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                    <button class="text-primary-600 hover:text-primary-900" onclick="alertMessage('MOCK: Opening detailed view for Python Workshop.')">View</button>
+                                    <button class="text-yellow-600 hover:text-yellow-900" onclick="alertMessage('MOCK: Editing Python Workshop event.')">Edit</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Annual Business Expo</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">PAST EVENT</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">90</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                    <button class="text-primary-600 hover:text-primary-900" onclick="alertMessage('MOCK: Viewing Post-Event Report for Business Expo.')">Report</button>
+                                    <button class="text-gray-600 hover:text-gray-900" onclick="alertMessage('MOCK: Duplicating Business Expo event.')">Clone</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-6">About UniClubs</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                <p class="text-lg text-gray-700 mb-4">
+                    The UniClubs Portal is designed to connect students with the vibrant extracurricular life of the university. Our goal is to make discovering, joining, and managing clubs simple and effective.
+                </p>
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">For Students</h3>
+                        <ul class="list-disc list-inside text-gray-600 ml-4 space-y-1">
+                            <li>Discover clubs by category and interest.</li>
+                            <li>Register for club events instantly.</li>
+                            <li>Track your event attendance and club membership.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">For Organizers</h3>
+                        <ul class="list-disc list-inside text-gray-600 ml-4 space-y-1">
+                            <li>Manage club profiles and member lists.</li>
+                            <li>Quickly create and publish new events.</li>
+                            <li>View real-time attendance and registration reports.</li>
+                        </ul>
+                    </div>
+                </div>
+                <button class="mt-8 bg-primary-color text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:bg-primary-dark transition" onclick="navigateTo('home'); alertMessage('Returning to Home Page...');">
+                    Get Started
+                </button>
+            </div>
+        </section>
+
+
+    </main>
+    
+    <div id="auth-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 transition-opacity duration-300 opacity-0">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md mx-4 transform transition-transform duration-300 scale-95 md:scale-100">
+            <div class="text-center mb-6">
+                <svg class="w-12 h-12 text-primary-color mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h-4M5 20h4M5 12h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 012-2zM4 9a2 2 0 110-4 2 2 0 010 4zM20 9a2 2 0 110-4 2 2 0 010 4zM12 4a2 2 0 110-4 2 2 0 010 4z"></path></svg>
+                <h2 id="modal-title" class="text-3xl font-bold text-gray-900">Welcome Back</h2>
+                <p id="modal-subtitle" class="text-gray-500">Sign in to your UniClubs account</p>
+            </div>
+            <div class="flex mb-6 border-b">
+                <button class="auth-tab p-3 text-lg font-semibold text-gray-500 hover:text-primary-color transition" data-view="login" onclick="showAuthView('login')">Login</button>
+                <button class="auth-tab p-3 text-lg font-semibold text-gray-500 hover:text-primary-color transition" data-view="register" onclick="showAuthView('register')">Register</button>
+            </div>
+            <div id="auth-view-login" class="auth-view">
+                <form onsubmit="handleLogin(event)">
+                    <div class="space-y-4">
+                        <label for="login-email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="login-email" placeholder="Use 'organizer@uni.edu' or 'student@uni.edu'" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="login-password" value="123456" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-primary-color text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-primary-dark transition"> Sign In </button>
+                    <p class="mt-4 text-center text-sm text-gray-600"> Don't have an account? <a href="#" class="text-primary-color hover:underline font-medium" onclick="showAuthView('register'); return false;">Register here</a> </p>
+                </form>
+            </div>
+            <div id="auth-view-register" class="auth-view hidden">
+                <form onsubmit="handleRegistration(event)">
+                    <div class="space-y-4">
+                        <label for="register-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" id="register-name" placeholder="John Doe" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="register-email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="register-email" placeholder="your.email@university.edu" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="register-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="register-password" placeholder="Choose a strong password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="register-role" class="block text-sm font-medium text-gray-700">I am a...</label>
+                        <select id="register-role" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color cursor-pointer">
+                            <option value="" disabled selected>Select Role</option>
+                            <option value="participant">Student/Participant</option>
+                            <option value="organizer">Club Head/Organizer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-cta-dark text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-cta-dark-hover transition"> Create Account </button>
+                    <p class="mt-4 text-center text-sm text-gray-600"> Already have an account? <a href="#" class="text-primary-color hover:underline font-medium" onclick="showAuthView('login'); return false;">Sign in here</a> </p>
+                    <div class="mt-6 border-t pt-4 text-xs text-gray-500 text-left">
+                        <p class="mb-1"><strong>Students:</strong> Can register for events and track attendance</p>
+                        <p><strong>Club Heads:</strong> Can create and manage events for their clubs</p>
+                    </div>
+                </form>
+            </div>
+            <button class="mt-6 w-full text-sm font-medium text-gray-500 hover:text-gray-700 transition" onclick="hideAuthModal()"> Close </button>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 text-center">
+            <p class="text-lg font-bold mb-2">UniClubs Portal</p>
+            <p class="text-sm text-gray-400">&copy; 2025 University Student Life. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script type="module">
+        // --- Global State & Utility Functions ---
+        // NOTE: These variables simulate a logged-in user state.
+        window.currentUserRole = 'guest';
+        window.currentUserName = '';
+        window.messageTimeout = null;
+
+        function alertMessage(message) {
+            const messageBox = document.getElementById('message-box');
+            const messageContent = document.getElementById('message-content');
+            if (window.messageTimeout) {
+                clearTimeout(window.messageTimeout);
+            }
+            messageContent.textContent = message;
+            messageBox.classList.remove('hidden', 'opacity-0');
+            messageBox.classList.add('opacity-100');
+            window.messageTimeout = setTimeout(() => {
+                closeMessageBox();
+            }, 4000);
+        }
+
+        function closeMessageBox() {
+            const messageBox = document.getElementById('message-box');
+            messageBox.classList.remove('opacity-100');
+            messageBox.classList.add('opacity-0');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- Navigation Functions (SPA) ---
+        window.navigateTo = function(sectionId) {
+            document.querySelectorAll('.section-container').forEach(section => {
+                section.classList.remove('active-section');
+            });
+            document.getElementById(sectionId).classList.add('active-section');
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active-link');
+            });
+            const navLink = document.getElementById(`nav-${sectionId}`) || document.getElementById('nav-home');
+            navLink.classList.add('active-link');
+            
+            // Clear any active forms when navigating away from Events
+            if (sectionId !== 'events') {
+                 document.getElementById('new-event-form').classList.add('hidden');
+                 document.getElementById('event-list-container').classList.remove('hidden'); // Ensure list is visible
+            }
+
+            window.scrollTo(0, 0); // Scroll to top of page
+        }
+        
+        // Custom logic to navigate to the correct dashboard section
+        window.navigateToDashboard = function() {
+            if (window.currentUserRole === 'organizer') {
+                document.getElementById('organizer-dashboard-name').textContent = window.currentUserName;
+                window.navigateTo('organizer-dashboard');
+            } else if (window.currentUserRole === 'participant') {
+                document.getElementById('student-dashboard-name').textContent = window.currentUserName;
+                window.navigateTo('student-dashboard');
+            } else {
+                window.alertMessage("Please log in to view your dashboard.");
+                window.showAuthModal('login');
+            }
+        }
+
+        // --- Auth Modal Functions ---
+        function showAuthModal(view) {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden', 'opacity-0');
+            modal.classList.add('opacity-100');
+            showAuthView(view);
+        }
+
+        function hideAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function showAuthView(view) {
+            document.querySelectorAll('.auth-view').forEach(v => v.classList.add('hidden'));
+            const title = document.getElementById('modal-title');
+            const subtitle = document.getElementById('modal-subtitle');
+            
+            if (view === 'login') {
+                document.getElementById(`auth-view-login`).classList.remove('hidden');
+                title.textContent = 'Welcome Back';
+                subtitle.textContent = 'Sign in to your UniClubs account';
+            } else {
+                document.getElementById(`auth-view-register`).classList.remove('hidden');
+                title.textContent = 'Join UniClubs';
+                subtitle.textContent = 'Create your account to start exploring';
+            }
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                if (tab.dataset.view === view) {
+                    tab.classList.add('active-link', 'text-primary-color');
+                    tab.classList.remove('text-gray-500');
+                } else {
+                    tab.classList.remove('active-link', 'text-primary-color');
+                    tab.classList.add('text-gray-500');
+                }
+            });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- Form Handlers ---
+        function handleRegistration(e) {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const role = document.getElementById('register-role').value;
+            if (!name || !email || !password || !role) {
+                alertMessage("Please fill in all fields and select a role."); return;
+            }
+            window.registerUser(name, email, password, role);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            if (!email || !password) {
+                alertMessage("Please enter both email and password."); return;
+            }
+            window.loginUser(email, password);
+        }
+        
+        function handleNewEvent(e) {
+            e.preventDefault();
+            const name = document.getElementById('event-name').value;
+            const date = document.getElementById('event-date').value;
+            alertMessage(`MOCK SUCCESS: Event "${name}" scheduled for ${date} created! (Back-end insert needed)`);
+            document.getElementById('new-event-form').classList.add('hidden');
+            document.getElementById('event-list-container').classList.remove('hidden'); 
+            window.navigateTo('organizer-dashboard'); // Redirect to dashboard after action
+        }
+
+        function showNewEventForm() {
+            // Hide the event list content
+            document.getElementById('event-list-container').classList.add('hidden');
+            // Show the creation form
+            document.getElementById('new-event-form').classList.remove('hidden');
+            alertMessage('You are now in event creation mode. Submit to return to dashboard.');
+        }
+
+
+        // --- UI/ROLE UPDATE (CORE LOGIC) ---
+        window.updateUIBasedOnRole = function(targetSection = 'home') {
+            const authActions = document.getElementById('auth-actions');
+            const userStatus = document.getElementById('user-status');
+            const isOrganizer = window.currentUserRole === 'organizer';
+            const isLoggedIn = window.currentUserRole !== 'guest';
+            
+            // 1. Update Header Buttons & Status
+            document.getElementById('nav-dashboard').classList.toggle('hidden', !isLoggedIn);
+            document.getElementById('mobile-nav-dashboard').classList.toggle('hidden', !isLoggedIn);
+
+            if (!isLoggedIn) {
+                userStatus.classList.add('hidden');
+                authActions.innerHTML = `
+                    <button class="hidden md:inline-flex px-4 py-2 border border-gray-300 text-sm font-medium rounded-full text-gray-700 bg-white hover:bg-gray-100 transition duration-300" onclick="showAuthModal('login')"> Login </button>
+                    <button class="hidden md:inline-flex px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-md text-white bg-cta-dark hover:bg-cta-dark-hover transition duration-300" onclick="showAuthModal('register')"> Register </button>
+                `;
+            } else {
+                const roleText = isOrganizer ? 'Club Head' : 'Student';
+                userStatus.textContent = `Hello, ${window.currentUserName.split(' ')[0]} (${roleText})`;
+                userStatus.classList.remove('hidden');
+                authActions.innerHTML = `
+                    <button class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-md text-white bg-red-500 hover:bg-red-600 transition duration-300" onclick="window.logoutUser()"> Logout </button>
+                `;
+            }
+            
+            // 2. Toggle Organizer-specific Buttons in Events Section
+            document.getElementById('events-filter-actions-organizer').classList.toggle('hidden', !isOrganizer);
+            
+            // 3. Navigate to the correct default view post-login or post-logout
+            if (targetSection === 'home') {
+                if (isLoggedIn) {
+                    window.navigateToDashboard();
+                } else {
+                    window.navigateTo('home');
+                }
+            } else {
+                window.navigateTo(targetSection);
+            }
+        };
+
+
+        // ==========================================================
+        // *** MOCK AUTHENTICATION FUNCTIONS (For Frontend Testing) ***
+        // NOTE: Your back-end team must replace this logic with actual
+        // Firebase Auth calls (createUserWithEmailAndPassword, signInWithEmailAndPassword, etc.)
+        // ==========================================================
+        
+        window.registerUser = async (name, email, password, role) => {
+            // MOCK success: Simulate user creation and profile save
+            alertMessage(`Success! MOCK Account created for ${name} (${role}). Please sign in now.`);
+            window.showAuthView('login');
+        };
+
+
+        window.loginUser = async (email, password) => {
+            // MOCK success: Determine role based on email for testing dashboards
+            let role = 'participant';
+            let name = 'Student Participant';
+            
+            // Use special emails for easy testing of the Organizer view
+            if (email.toLowerCase().includes('organizer')) {
+                role = 'organizer';
+                name = 'Club Head Smith';
+            } else if (email.toLowerCase().includes('student')) {
+                role = 'participant';
+                name = 'Jane Doe';
+            } else {
+                 // Default unknown emails to 'organizer' for convenience
+                role = 'organizer';
+                name = 'Test Organizer';
+            }
+
+            // Simulate the delay of a network call
+            setTimeout(() => {
+                window.currentUserName = name;
+                window.currentUserRole = role;
+                
+                alertMessage(`Login successful! Role: ${role}. Loading your dashboard...`);
+                window.hideAuthModal();
+                // This triggers the navigation to the correct dashboard (student-dashboard or organizer-dashboard)
+                window.updateUIBasedOnRole('home');
+            }, 500);
+            
+        };
+
+        window.logoutUser = async () => {
+            // MOCK success: Clear local state
+            window.currentUserRole = 'guest';
+            window.currentUserName = '';
+            alertMessage('You have been successfully logged out.');
+            // Redirects to guest home via updateUIBasedOnRole() logic
+            window.updateUIBasedOnRole();
+        };
+
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+            showAuthView('login'); 
+            window.updateUIBasedOnRole(); // Starts on guest home view
+        });
+        
+    </script>
+</body>
+</html>

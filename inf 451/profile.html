@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniClubs Portal - Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .profile-section-role {
+            display: none;
+        }
+        .active-tab {
+            border-bottom: 3px solid #2563eb;
+            color: #2563eb;
+            font-weight: 600;
+        }
+        .management-view {
+            /* Keep this class for identification but manage display via JS */
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-color': '#2563eb',
+                        'primary-dark': '#1d4ed8',
+                        'cta-dark': '#111827',
+                        'cta-dark-hover': '#1f2937',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen">
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <section id="profile" class="section-container pt-10 pb-20">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-4xl font-extrabold text-gray-900 mb-8">Your Profile & Dashboard</h2>
+                
+                <div id="profile-login-required-message" class="max-w-3xl mx-auto bg-white p-12 rounded-xl shadow-2xl mt-10 text-center border-t-4 border-red-500 hidden">
+                    <h2 class="text-3xl font-bold text-red-600 mb-4">Access Denied</h2>
+                    <p class="text-gray-600 mb-6">User data not found. This page is populated by the backend.</p>
+                </div>
+
+                <div id="head-profile" class="profile-section-role">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        
+                        <div class="lg:col-span-1">
+                            <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-primary-color mb-8">
+                                <div class="flex items-center space-x-4 mb-4">
+                                    <div class="w-14 h-14 rounded-full bg-primary-color text-white flex items-center justify-center text-2xl font-bold">
+                                        H
+                                    </div>
+                                    <div>
+                                        <h1 id="head-profile-name" class="text-xl font-extrabold text-gray-900">N/A</h1>
+                                        <p class="text-sm font-semibold text-primary-color">Role: Club Head</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-2 text-sm text-gray-700 border-t pt-4 mt-4">
+                                    <p><strong>Email:</strong> <span id="head-profile-email">N/A</span></p>
+                                    <p><strong>Club:</strong> <span id="head-profile-club" class="font-semibold text-green-600">N/A</span></p>
+                                    <p><strong>User ID:</strong> <span id="head-profile-id">000</span></p>
+                                </div>
+
+                                <button id="logout-btn-head" class="mt-6 w-full bg-red-600 text-white p-2 rounded-lg text-sm font-semibold shadow-md hover:bg-red-700 transition" onclick="logoutAction()">
+                                    Logout
+                                </button>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-xl shadow-xl border border-gray-100">
+                                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Update Account</h2>
+                                <form onsubmit="handleUpdateProfile(event, 'head')">
+                                    <div class="space-y-3">
+                                        <input type="text" id="head-update-name" placeholder="Full Name" required class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                                        <input type="email" id="head-update-email" placeholder="Email" required class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                                    </div>
+                                    <button type="submit" class="mt-4 w-full bg-cta-dark text-white p-2 rounded-lg text-sm font-semibold hover:bg-cta-dark-hover transition">
+                                        Save Changes (Logs Payload)
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-2">
+                            
+                            <div class="flex border-b border-gray-200 mb-6 bg-white rounded-t-xl shadow-md">
+                                <button class="management-tab p-4 text-center font-medium text-gray-700 hover:text-primary-color active-tab transition" data-target="create-event" onclick="showManagementView('create-event', this)">
+                                    New Event
+                                </button>
+                                <button class="management-tab p-4 text-center font-medium text-gray-700 hover:text-primary-color transition" data-target="member-requests" onclick="showManagementView('member-requests', this)">
+                                    Membership Requests
+                                </button>
+                                <button class="management-tab p-4 text-center font-medium text-gray-700 hover:text-primary-color transition" data-target="manage-events" onclick="showManagementView('manage-events', this)">
+                                    Manage Events
+                                </button>
+                                <button class="management-tab p-4 text-center font-medium text-gray-700 hover:text-primary-color transition" data-target="edit-club" onclick="showManagementView('edit-club', this)">
+                                    Edit Club Profile
+                                </button>
+                            </div>
+
+                            <div id="create-event" class="management-view p-6 bg-white rounded-b-xl shadow-lg border border-gray-100">
+                                <h2 class="text-2xl font-bold text-gray-800 mb-6">Create New Event</h2>
+                                <form onsubmit="handleEventCreation(event)">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <input type="text" id="event-title" placeholder="Event Title" required class="p-3 border border-gray-300 rounded-lg">
+                                        <input type="text" id="event-location" placeholder="Location" required class="p-3 border border-gray-300 rounded-lg">
+                                        <input type="date" id="event-date" required class="p-3 border border-gray-300 rounded-lg">
+                                        <input type="time" id="event-time" required class="p-3 border border-gray-300 rounded-lg">
+                                        <input type="number" id="event-capacity" placeholder="Capacity (e.g., 50)" required class="p-3 border border-gray-300 rounded-lg">
+                                        <select id="event-category" required class="p-3 border border-gray-300 rounded-lg">
+                                            <option value="">Select Category</option>
+                                            <option value="ACADEMIC">Academic</option>
+                                            <option value="ARTS">Arts</option>
+                                            <option value="SPORT">Sport</option>
+                                        </select>
+                                    </div>
+                                    <textarea id="event-description" placeholder="Event Description (max 300 characters)" rows="4" maxlength="300" required class="mt-4 w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                                    
+                                    <div class="flex items-center mt-4">
+                                        <input type="checkbox" id="publish-event" checked class="h-4 w-4 text-primary-color border-gray-300 rounded">
+                                        <label for="publish-event" class="ml-2 text-sm text-gray-700 font-medium">Publish Immediately</label>
+                                    </div>
+
+                                    <button type="submit" class="mt-6 w-full bg-primary-color text-white p-3 rounded-lg text-lg font-semibold hover:bg-primary-dark transition">
+                                        Create & Publish (Logs Payload)
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div id="member-requests" class="management-view hidden p-6 bg-white rounded-b-xl shadow-lg border border-gray-100">
+                                <h2 class="text-2xl font-bold text-gray-800 mb-4">Membership Requests</h2>
+                                <div id="requests-list" class="space-y-4">
+                                    <p class="text-center text-gray-500 py-4">No pending membership requests.</p>
+                                </div>
+                            </div>
+
+                            <div id="manage-events" class="management-view hidden p-6 bg-white rounded-b-xl shadow-lg border border-gray-100">
+                                <h2 class="text-2xl font-bold text-gray-800 mb-4">Your Club's Events</h2>
+                                <div id="club-events-list" class="space-y-4">
+                                    <p class="text-center text-gray-500 py-4">No club events found.</p>
+                                </div>
+                            </div>
+
+                            <div id="edit-club" class="management-view hidden p-6 bg-white rounded-b-xl shadow-lg border border-gray-100">
+                                <h2 class="text-2xl font-bold text-gray-800 mb-6">Edit <span id="club-edit-name">N/A Club</span> Details</h2>
+                                <form onsubmit="handleEditClub(event)">
+                                    <div class="space-y-4">
+                                        <input type="text" id="club-name-edit" placeholder="Club Name" required class="p-3 border border-gray-300 rounded-lg w-full">
+                                        <textarea type="text" id="club-description-edit" placeholder="Club Description" rows="4" required class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                                        <input type="text" id="club-meeting-edit" placeholder="Meeting Time (e.g., Every Tuesday at 5 PM)" required class="p-3 border border-gray-300 rounded-lg w-full">
+                                    </div>
+                                    <button type="submit" class="mt-6 w-full bg-primary-color text-white p-3 rounded-lg text-lg font-semibold hover:bg-primary-dark transition">
+                                        Save Club Details (Logs Payload)
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="student-profile" class="profile-section-role hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        
+                        <div class="lg:col-span-1">
+                            <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-primary-color mb-8">
+                                <div class="flex items-center space-x-4 mb-4">
+                                    <div class="w-14 h-14 rounded-full bg-primary-color text-white flex items-center justify-center text-2xl font-bold">
+                                        S
+                                    </div>
+                                    <div>
+                                        <h1 id="student-profile-name" class="text-xl font-extrabold text-gray-900">N/A</h1>
+                                        <p class="text-sm font-semibold text-gray-500">Role: Student</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-2 text-sm text-gray-700 border-t pt-4 mt-4">
+                                    <p><strong>Email:</strong> <span id="student-profile-email">N/A</span></p>
+                                    <p><strong>User ID:</strong> <span id="student-profile-id">000</span></p>
+                                </div>
+
+                                <button id="logout-btn-student" class="mt-6 w-full bg-red-600 text-white p-2 rounded-lg text-sm font-semibold shadow-md hover:bg-red-700 transition" onclick="logoutAction()">
+                                    Logout
+                                </button>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-xl shadow-xl border border-gray-100">
+                                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Update Account</h2>
+                                <form onsubmit="handleUpdateProfile(event, 'student')">
+                                    <div class="space-y-3">
+                                        <input type="text" id="student-update-name" placeholder="Full Name" required class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                                        <input type="email" id="student-update-email" placeholder="Email" required class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                                    </div>
+                                    <button type="submit" class="mt-4 w-full bg-cta-dark text-white p-2 rounded-lg text-sm font-semibold hover:bg-cta-dark-hover transition">
+                                        Save Changes (Logs Payload)
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            
+                            <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border border-gray-100">
+                                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Joined Clubs</h2>
+                                <ul id="joined-clubs-list" class="space-y-3">
+                                    <p class="text-center text-gray-500 py-4">You have not joined any clubs yet.</p>
+                                </ul>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Upcoming Events</h2>
+                                <div id="upcoming-events-list" class="space-y-3">
+                                    <p class="text-center text-gray-500 py-4">You are not registered for any upcoming events.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </main>
+
+    <script>
+       
+        const $ = (id) => document.getElementById(id);
+
+        
+        function alertMessage(message, type = 'success') {
+            console.log(`[UI MESSAGE - ${type.toUpperCase()}] ${message}`);
+            // In a real app, this would show a toast/notification
+            // alert(`${type.toUpperCase()}: ${message}`); 
+        }
+      
+        function navigateTo(sectionId) {
+            console.log(`[NAVIGATION] Attempted navigation to ${sectionId}.`);
+        }
+       
+        function logoutAction() {
+            
+            console.log("[API CALL] POST /api/auth/logout - Session cleared.");
+            alertMessage("You have been logged out (simulated).");
+            
+            window.location.reload(); 
+        }
+
+
+        
+        
+        function renderMembershipRequests(requests = []) {
+            const container = $('requests-list');
+            if (!container) return;
+            
+            if (requests.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-4">No pending membership requests.</p>';
+                return;
+            }
+
+            let htmlContent = '';
+            // Backend-integrated loop:
+            requests.forEach(req => {
+                htmlContent += `
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
+                        <div class="text-sm">
+                            <p class="font-semibold text-gray-800">${req.userName} (${req.userEmail})</p>
+                            <p class="text-gray-600 truncate max-w-sm">"${req.message ? req.message.substring(0, 50) + '...' : 'No message provided'}"</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 bg-green-500 text-white rounded-full text-xs font-medium hover:bg-green-600" onclick="handleMembershipAction('ACCEPT', ${req.id})">Accept</button>
+                            <button class="px-3 py-1 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600" onclick="handleMembershipAction('DECLINE', ${req.id})">Decline</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+        function renderClubEventsList(events = []) {
+            const container = $('club-events-list');
+            if (!container) return;
+
+            if (events.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-4">No club events found. Use the "New Event" tab to start.</p>';
+                return;
+            }
+
+            let htmlContent = '';
+            // Backend-integrated loop:
+            events.forEach(event => {
+                htmlContent += `
+                    <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg border">
+                        <div class="text-sm">
+                            <p class="font-semibold text-gray-800">${event.title}</p>
+                            <p class="text-gray-600">📅 ${event.date} at ${event.time} | 📍 ${event.location}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 bg-gray-500 text-white rounded-full text-xs font-medium hover:bg-gray-600" onclick="handleEventManagement('EDIT', ${event.id})">Edit</button>
+                            <button class="px-3 py-1 bg-red-500 text-white rounded-full text-xs font-medium hover:bg-red-600" onclick="handleEventManagement('DELETE', ${event.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+        function renderJoinedClubs(clubs = []) {
+            const container = $('joined-clubs-list');
+            if (!container) return;
+
+            if (clubs.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-4">You have not joined any clubs yet.</p>';
+                return;
+            }
+
+            let htmlContent = '';
+            // Backend-integrated loop:
+            clubs.forEach(club => {
+                const statusClass = club.status === 'Active' ? 'text-green-600' : 'text-red-600';
+                htmlContent += `
+                    <li class="p-3 bg-gray-50 rounded-lg border flex justify-between items-center text-gray-700 text-sm">
+                        <span class="font-semibold">${club.name}</span>
+                        <span class="text-xs ${statusClass}">${club.status}</span>
+                    </li>
+                `;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+        function renderUpcomingEvents(events = []) {
+            const container = $('upcoming-events-list');
+            if (!container) return;
+
+            if (events.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-4">You are not registered for any upcoming events.</p>';
+                return;
+            }
+
+            let htmlContent = '';
+            // Backend-integrated loop:
+            events.forEach(event => {
+                htmlContent += `
+                    <div class="p-3 bg-gray-50 rounded-lg border text-sm">
+                        <p class="font-semibold text-gray-800">${event.title} (${event.club})</p>
+                        <p class="text-gray-600">📅 ${event.date} | 🕔 ${event.time} | 📍 ${event.location}</p>
+                    </div>
+                `;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+
+        
+
+        function handleUpdateProfile(e, role) {
+            e.preventDefault();
+            const nameInput = document.getElementById(`${role}-update-name`);
+            const emailInput = document.getElementById(`${role}-update-email`);
+            
+            const payload = {
+                role: role,
+                fullName: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                
+            };
+
+            console.log(`[API CALL] PATCH /api/user/update - Payload:`, payload);
+            alertMessage(`Profile update initiated for ${payload.fullName}. Backend should handle the request.`);
+        }
+
+        function handleEventCreation(e) {
+            e.preventDefault();
+            
+            const payload = {
+                title: $('event-title').value,
+                location: $('event-location').value,
+                date: $('event-date').value,
+                time: $('event-time').value,
+                capacity: parseInt($('event-capacity').value),
+                category: $('event-category').value,
+                description: $('event-description').value,
+                publishImmediately: $('publish-event').checked
+            };
+
+            console.log(`[API CALL] POST /api/club/event/create - Payload:`, payload);
+            alertMessage(`Event creation initiated for "${payload.title}". Backend should process and publish.`);
+            e.target.reset();
+        }
+
+        function handleEditClub(e) {
+            e.preventDefault();
+            
+            const payload = {
+                clubName: $('club-name-edit').value.trim(),
+                description: $('club-description-edit').value.trim(),
+                meetingTime: $('club-meeting-edit').value.trim(),
+            };
+
+            console.log(`[API CALL] PATCH /api/club/update - Payload:`, payload);
+            alertMessage(`Club details update initiated for "${payload.clubName}". Backend should handle the request.`);
+        }
+        
+        function handleMembershipAction(action, requestId) {
+            console.log(`[API CALL] POST /api/club/membership/${action.toLowerCase()} - Request ID: ${requestId}`);
+            alertMessage(`${action} action simulated for Request ID ${requestId}.`);
+        }
+        
+        function handleEventManagement(action, eventId) {
+            console.log(`[API CALL] POST /api/club/event/${action.toLowerCase()} - Event ID: ${eventId}`);
+            alertMessage(`${action} action simulated for Event ID ${eventId}.`);
+        }
+
+
+        function showManagementView(targetId, buttonElement) {
+            document.querySelectorAll('.management-view').forEach(view => {
+                view.style.display = 'none';
+            });
+            const targetView = document.getElementById(targetId);
+            if (targetView) {
+                targetView.style.display = 'block';
+            }
+            document.querySelectorAll('.management-tab').forEach(tab => tab.classList.remove('active-tab'));
+            if (buttonElement) {
+                buttonElement.classList.add('active-tab');
+            }
+        }
+        
+        
+        function getMockUserData() {
+           
+            const selectedRole = 'CLUB_HEAD'; 
+            
+            if (selectedRole === 'CLUB_HEAD') {
+                return {
+                    role: 'CLUB_HEAD', 
+                    
+                    fullName: '',
+                    email: '',
+                    id: '000',
+                    club: {
+                        name: '', 
+                        description: '',
+                        meetingTime: ''
+                    },
+                    
+                    pendingRequests: [], 
+                    clubEvents: [] 
+                };
+            } else if (selectedRole === 'STUDENT') {
+                 return {
+                    role: 'STUDENT', 
+                    fullName: '',
+                    email: '',
+                    id: '000',
+                   
+                    joinedClubs: [],
+                    registeredEvents: []
+                };
+            }
+            
+            return {}; 
+        }
+
+        
+        function initializeProfile() {
+           
+            document.querySelectorAll('.profile-section-role').forEach(sec => sec.style.display = 'none');
+
+            const userData = getMockUserData();
+            
+           
+            if (!userData.role) {
+                $('profile-login-required-message').classList.remove('hidden');
+                return;
+            }
+           
+            $('profile-login-required-message').classList.add('hidden');
+
+            const getDefaultText = (value, defaultText = 'N/A') => value || defaultText;
+
+            if (userData.role === 'STUDENT') {
+                const rolePrefix = 'student';
+                $(rolePrefix + '-profile').style.display = 'block';
+              
+                $(rolePrefix + '-profile-name').textContent = getDefaultText(userData.fullName);
+                $(rolePrefix + '-profile-email').textContent = getDefaultText(userData.email);
+                $(rolePrefix + '-profile-id').textContent = getDefaultText(userData.id, '000');
+                
+                
+                $(rolePrefix + '-update-name').value = userData.fullName || '';
+                $(rolePrefix + '-update-email').value = userData.email || '';
+                
+                
+                renderJoinedClubs(userData.joinedClubs || []);
+                renderUpcomingEvents(userData.registeredEvents || []);
+
+            } else if (userData.role === 'CLUB_HEAD') {
+                const rolePrefix = 'head';
+                $(rolePrefix + '-profile').style.display = 'block';
+                
+                $(rolePrefix + '-profile-name').textContent = getDefaultText(userData.fullName);
+                $(rolePrefix + '-profile-email').textContent = getDefaultText(userData.email);
+                $(rolePrefix + '-profile-id').textContent = getDefaultText(userData.id, '000');
+                
+                const clubName = (userData.club && userData.club.name) || '';
+                $(rolePrefix + '-profile-club').textContent = getDefaultText(clubName);
+                
+                
+                $(rolePrefix + '-update-name').value = userData.fullName || '';
+                $(rolePrefix + '-update-email').value = userData.email || '';
+                
+                if (userData.club) {
+                    $('club-edit-name').textContent = getDefaultText(clubName, 'Club');
+                    $('club-name-edit').value = clubName;
+                    $('club-description-edit').value = userData.club.description || '';
+                    $('club-meeting-edit').value = userData.club.meetingTime || '';
+                }
+
+                renderMembershipRequests(userData.pendingRequests || []);
+                renderClubEventsList(userData.clubEvents || []);
+                showManagementView('create-event', document.querySelector('.management-tab[data-target="create-event"]'));
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', initializeProfile);
+    </script>
+</body>
+</html>

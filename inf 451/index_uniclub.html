@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniClubs Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen">
+   
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-color': '#2563eb',
+                        'primary-dark': '#1d4ed8',  
+                        'cta-dark': '#111827', 
+                        'cta-dark-hover': '#1f2937',
+                    }
+                }
+            }
+        }
+    </script>
+   
+    <header class="shadow-lg bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+               
+                <a href="index.html" class="text-2xl font-extrabold text-primary-color">
+                    UniClubs
+                </a>
+
+               
+                <nav class="hidden md:flex space-x-8">
+                    <a href="index.html#home" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1">Home</a>
+                    <a href="index.html#clubs" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1">Clubs</a>
+                    <a href="index.html#events" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1">Events</a>
+                    <a href="index.html#about" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1">About Us</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <span id="user-status" class="text-sm font-medium text-gray-600 hidden"></span>
+                    
+                   <div id="auth-actions" class="flex items-center space-x-3">
+    <button class="hidden md:inline-flex px-4 py-2 border border-gray-300 text-sm font-medium rounded-full text-gray-700 bg-white hover:bg-gray-100 transition duration-300" onclick="showAuthModal('login')"> Login </button>
+    <button class="hidden md:inline-flex px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-md text-white bg-cta-dark hover:bg-cta-dark-hover transition duration-300" onclick="showAuthModal('register')"> Register </button>
+</div>
+                        
+
+                   
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100" aria-label="Toggle menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg pb-2">
+            <a href="index.html#home" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="toggleMobileMenu();">Home</a>
+            <a href="index.html#clubs" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="toggleMobileMenu();">Clubs</a>
+            <a href="index.html#events" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="toggleMobileMenu();">Events</a>
+            <a href="index.html#about" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="toggleMobileMenu();">About Us</a>
+            <button class="w-full text-left px-4 py-2 text-sm font-medium text-white bg-cta-dark hover:bg-cta-dark-hover transition duration-300 mt-2" onclick="showAuthModal('login'); toggleMobileMenu();">
+                Login/Register
+            </button>
+        </div>
+    </header>
+
+    
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <div id="message-box" class="fixed top-20 right-4 bg-primary-color text-white p-4 rounded-lg shadow-xl hidden transition-opacity duration-300 z-[100] opacity-0">
+            <span id="message-content"></span>
+            <button class="ml-4 font-bold" onclick="closeMessageBox()">Close</button>
+        </div>
+
+        
+        <section id="home" class="section-container active-section pt-10 pb-20 block">
+            <div id="home-content-guest" class="text-center">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 mb-4 leading-tight">
+                    Discover Amazing <span class="text-primary-color">University Clubs</span> 
+                </h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-10">
+                    Join vibrant communities, attend exciting events, and make lasting connections with fellow students who share your passions. 
+                </p>
+                <div class="flex justify-center space-x-4 mb-20">
+                    <button class="bg-cta-dark text-white px-8 py-3 rounded-full text-lg font-semibold shadow-lg hover:bg-cta-dark-hover transition duration-300 transform hover:scale-105" onclick="showAuthModal('register')">
+                        Get Started
+                    </button>
+                    <a href="index.html#events" class="bg-white border border-gray-300 text-gray-700 px-8 py-3 rounded-full text-lg font-semibold shadow-md hover:bg-gray-100 transition duration-300 transform hover:scale-105" >
+                        Browse Events
+                    </a>
+                </div>
+
+               
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-20">
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col items-center text-center transition duration-300 card-hover">
+                        <svg class="w-12 h-12 text-primary-color mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-4 4V3m0 16h8M4 7h16M4 19h16M4 12h16"></path></svg>
+                        <p class="text-4xl font-bold text-gray-900 mb-1">0</p>
+                        <p class="text-base text-gray-500">Upcoming Events</p>
+                    </div>
+                  
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col items-center text-center transition duration-300 card-hover">
+                        <svg class="w-12 h-12 text-green-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h-4M5 20h4M5 12h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 012-2zM4 9a2 2 0 110-4 2 2 0 010 4zM20 9a2 2 0 110-4 2 2 0 010 4zM12 4a2 2 0 110-4 2 2 0 010 4z"></path></svg>
+                        <p class="text-4xl font-bold text-gray-900 mb-1">0</p>
+                        <p class="text-base text-gray-500">Total Registrations</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 flex flex-col items-center text-center transition duration-300 card-hover">
+                        <svg class="w-12 h-12 text-purple-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.152A1.405 1.405 0 0112 3.232c.319.349.617.744.898 1.157l2.872 4.14A2.08 2.08 0 0116 13c0 1.1-.9 2-2 2h-4c-1.1 0-2-.9-2-2a2.08 2.08 0 01.181-1.464l2.872-4.14c.281-.413.58-.808.898-1.157a1.405 1.405 0 01.951-1.08zM12 19a7 7 0 100-14 7 7 0 000 14zM12 15a3 3 0 100-6 3 3 0 000 6z"></path></svg>
+                        <p class="text-4xl font-bold text-gray-900 mb-1">0</p>
+                        <p class="text-base text-gray-500">Active Clubs</p>
+                    </div>
+                </div>
+
+                <div class="mt-10">
+                    <div class="flex justify-between items-center mb-6 border-b pb-2">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-primary-color" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8"></path></svg>
+                            This Week's Events
+                        </h2>
+                        <a href="index.html#events" class="text-sm font-medium text-gray-700 border border-gray-300 px-3 py-1 rounded-full hover:bg-gray-100 transition">
+                            View All Events
+                        </a>
+                    </div>
+                
+                    <div class="bg-white p-12 rounded-xl shadow-md text-center text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-4 4V3m0 16h8M4 7h16M4 19h16M4 12h16M4 19v-5a2 2 0 012-2h12a2 2 0 012 2v5"></path></svg>
+                        <p class="text-lg font-medium mb-2">No upcoming events this week</p>
+                        <p class="mb-4">Check back later or browse all events</p>
+                        <a href="index.html#events" class="bg-cta-dark text-white px-6 py-2 rounded-lg font-semibold hover:bg-cta-dark-hover transition">
+                            Browse All Events
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            </section>
+
+      
+        <section id="clubs" class="section-container pt-10 pb-20">
+            </section>
+
+      
+        <section id="events" class="section-container pt-10 pb-20">
+            </section>
+
+      
+        <section id="about" class="section-container pt-10 pb-20">
+            </section>
+
+    </main>
+    
+    <div id="auth-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 transition-opacity duration-300 opacity-0">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md mx-4 transform transition-transform duration-300 scale-95 md:scale-100">
+            <div class="text-center mb-6">
+                <svg class="w-12 h-12 text-primary-color mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h-4M5 20h4M5 12h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 012-2zM4 9a2 2 0 110-4 2 2 0 010 4zM20 9a2 2 0 110-4 2 2 0 010 4zM12 4a2 2 0 110-4 2 2 0 010 4z"></path></svg>
+                <h2 id="modal-title" class="text-3xl font-bold text-gray-900">Welcome Back</h2>
+                <p id="modal-subtitle" class="text-gray-500">Sign in to your UniClubs account</p>
+            </div>
+            <div class="flex mb-6 border-b">
+                <button class="auth-tab p-3 text-lg font-semibold text-gray-500 hover:text-primary-color transition" data-view="login" onclick="showAuthView('login')">Login</button>
+                <button class="auth-tab p-3 text-lg font-semibold text-gray-500 hover:text-primary-color transition" data-view="register" onclick="showAuthView('register')">Register</button>
+            </div>
+            <div id="auth-view-login" class="auth-view">
+                <form onsubmit="handleLogin(event)">
+                    <div class="space-y-4">
+                        <label for="login-email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="login-email" placeholder="your.email@university.edu" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-primary-color text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-primary-dark transition"> Sign In </button>
+                    <p class="mt-4 text-center text-sm text-gray-600"> Don't have an account? <a href="#" class="text-primary-color hover:underline font-medium" onclick="showAuthView('register'); return false;">Register here</a> </p>
+                </form>
+            </div>
+            <div id="auth-view-register" class="auth-view hidden">
+                <form onsubmit="handleRegistration(event)">
+                    <div class="space-y-4">
+                        <label for="register-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" id="register-name" placeholder="John Doe" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="register-email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="register-email" placeholder="your.email@university.edu" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="register-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="register-password" placeholder="Choose a strong password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <label for="register-role" class="block text-sm font-medium text-gray-700">I am a...</label>
+                        <select id="register-role" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color cursor-pointer">
+                            <option value="" disabled selected>Select Role</option>
+                            <option value="participant">Student/Participant</option>
+                            <option value="organizer">Club Head/Organizer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-cta-dark text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-cta-dark-hover transition"> Create Account </button>
+                    <p class="mt-4 text-center text-sm text-gray-600"> Already have an account? <a href="#" class="text-primary-color hover:underline font-medium" onclick="showAuthView('login'); return false;">Sign in here</a> </p>
+                    <div class="mt-6 border-t pt-4 text-xs text-gray-500 text-left">
+                        <p class="mb-1"><strong>Students:</strong> Can register for events and track attendance</p>
+                        <p><strong>Club Heads:</strong> Can create and manage events for their clubs</p>
+                    </div>
+                </form>
+            </div>
+            <button class="mt-6 w-full text-sm font-medium text-gray-500 hover:text-gray-700 transition" onclick="hideAuthModal()"> Close </button>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 text-center">
+            <p class="text-lg font-bold mb-2">UniClubs Portal</p>
+            <p class="text-sm text-gray-400">&copy; 2025 University Student Life. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Clubs Portal (SduLife)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light gray background */
+        }
+        .section-container {
+            display: none; /* All main sections are hidden by default */
+        }
+        .active-link {
+            border-bottom: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Style for the custom modal backdrop */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-color': '#3b82f6', /* Tailwind blue-500 */
+                        'primary-dark': '#2563eb',  /* Tailwind blue-600 */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <header class="shadow-lg bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="text-2xl font-extrabold text-primary-color" onclick="navigateTo('home'); return false;">
+                    SduLife
+                </a>
+
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1" onclick="navigateTo('home'); return false;">Home</a>
+                    <a href="#" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1" onclick="navigateTo('clubs'); return false;">Clubs</a>
+                    <a href="#" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1" onclick="navigateTo('events'); return false;">Events</a>
+                    <a href="#" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1 hidden" id="profile-nav-link" onclick="navigateTo('profile'); return false;">My Profile</a>
+                    <a href="#" class="nav-link text-gray-600 hover:text-primary-color transition duration-300 font-medium pb-1" onclick="navigateTo('about'); return false;">About Us</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <span id="user-status" class="text-sm font-medium text-gray-600 hidden"></span>
+                    <button id="auth-button" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-md text-white bg-primary-color hover:bg-primary-dark transition duration-300" onclick="showAuthModal('login')">
+                        Login/Register
+                    </button>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100" aria-label="Toggle menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg pb-2">
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('home'); toggleMobileMenu(); return false;">Home</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('clubs'); toggleMobileMenu(); return false;">Clubs</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('events'); toggleMobileMenu(); return false;">Events</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hidden" id="profile-mobile-link" onclick="navigateTo('profile'); toggleMobileMenu(); return false;">My Profile</a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100" onclick="navigateTo('about'); toggleMobileMenu(); return false;">About Us</a>
+            <button class="w-full text-left px-4 py-2 text-sm font-medium text-white bg-primary-color hover:bg-primary-dark transition duration-300 mt-2" onclick="document.getElementById('auth-button').click(); toggleMobileMenu();">
+                Login/Register
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <div id="message-box" class="fixed top-20 right-4 bg-primary-color text-white p-4 rounded-lg shadow-xl hidden transition-opacity duration-300 z-[100] opacity-0">
+            <span id="message-content"></span>
+            <button class="ml-4 font-bold" onclick="closeMessageBox()">Close</button>
+        </div>
+        
+        <div id="club-details-modal" class="fixed inset-0 hidden modal-backdrop items-center justify-center z-50 transition-opacity duration-300">
+            <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-lg mx-4 transform transition-transform duration-300 scale-95 md:scale-100">
+                <h3 class="text-3xl font-bold text-primary-color mb-4" id="club-modal-title">Club Name</h3>
+                <p class="text-gray-700 mb-4" id="club-modal-description">Description of the club will go here.</p>
+                <p class="text-sm text-gray-500 mb-6"><span class="font-semibold">Category:</span> <span id="club-modal-category">Academic</span></p>
+                <p class="text-sm text-gray-500 mb-6"><span class="font-semibold">Head:</span> <span id="club-modal-head">John Doe</span></p>
+                <p class="text-sm text-gray-500 mb-6"><span class="font-semibold">Current Members:</span> <span id="club-modal-members">42</span></p>
+                
+                <button id="join-club-button" class="mt-4 w-full bg-green-600 text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-green-700 transition" onclick="simulateJoinClub()">
+                    Request to Join Club
+                </button>
+                
+                <button class="mt-4 w-full text-gray-500 hover:text-gray-700 transition" onclick="hideClubDetailsModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <section id="home" class="section-container active-section pt-10 pb-20">
+            <div id="home-content-guest" class="text-center">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 mb-4 leading-tight">
+                    Find Your <span class="text-primary-color">Tribe</span>
+                </h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+                    Explore and connect with over 100 student organizations, clubs, and societies at the university. Your campus life starts here.
+                </p>
+                <button class="bg-primary-color text-white px-8 py-3 rounded-full text-lg font-semibold shadow-lg hover:bg-primary-dark transition duration-300 transform hover:scale-105" onclick="navigateTo('clubs'); return false;">
+                    Explore Clubs Now
+                </button>
+            </div>
+
+            <div id="home-content-organizer" class="hidden bg-white p-8 rounded-xl shadow-xl border-t-4 border-green-600">
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-4">
+                    <span id="welcome-organizer">Welcome, Organizer!</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-6">
+                    This is your **Dashboard**. Quickly manage your club's presence, check upcoming event metrics, and create new posts.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button class="bg-green-600 text-white p-4 rounded-lg font-bold hover:bg-green-700 transition" onclick="navigateTo('events'); showEventCreationForm();">
+                        + New Event
+                    </button>
+                    <button class="bg-yellow-500 text-gray-800 p-4 rounded-lg font-bold hover:bg-yellow-600 transition" onclick="navigateTo('profile'); alertMessage('Viewing membership report...');">
+                        Membership Requests
+                    </button>
+                    <button class="bg-primary-color text-white p-4 rounded-lg font-bold hover:bg-primary-dark transition" onclick="alertMessage('Editing Club Profile...');">
+                        Edit Club Profile
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-20">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-2 border-primary-color pb-2 inline-block">Featured Clubs</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover">
+                        <h3 class="text-xl font-semibold text-gray-800">Techopark</h3>
+                        <p class="text-gray-500 mt-1 mb-3 text-sm">Coding, Robotics, AI.</p>
+                        <a href="#" class="text-primary-color hover:text-primary-dark font-medium text-sm" onclick="showClubDetailsModal('Techopark'); return false;">View Details &rarr;</a>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover">
+                        <h3 class="text-xl font-semibold text-gray-800">Art club</h3>
+                        <p class="text-gray-500 mt-1 mb-3 text-sm">Painting, Sculpture, Design.</p>
+                        <a href="#" class="text-primary-color hover:text-primary-dark font-medium text-sm" onclick="showClubDetailsModal('Art club'); return false;">View Details &rarr;</a>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover">
+                        <h3 class="text-xl font-semibold text-gray-800">Vision club</h3>
+                        <p class="text-gray-500 mt-1 mb-3 text-sm">Community Outreach.</p>
+                        <a href="#" class="text-primary-color hover:text-primary-dark font-medium text-sm" onclick="showClubDetailsModal('Vision club'); return false;">View Details &rarr;</a>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover">
+                        <h3 class="text-xl font-semibold text-gray-800">Debate club</h3>
+                        <p class="text-gray-500 mt-1 mb-3 text-sm">Public Speaking, Policy.</p>
+                        <a href="#" class="text-primary-color hover:text-primary-dark font-medium text-sm" onclick="showClubDetailsModal('Debate club'); return false;">View Details &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="clubs" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-8">All dent Clubs</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover">
+                    <h3 class="text-2xl font-bold text-primary-color mb-3">Academic & Career</h3>
+                    <ul class="space-y-3">
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('Engineering Club'); return false;">Engineering Club</a></li>
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('Business & Finance'); return false;">Business & Finance</a></li>
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('Pre-Med Society'); return false;">Pre-Med Society</a></li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover">
+                    <h3 class="text-2xl font-bold text-primary-color mb-3">Cultural & Creative Arts</h3>
+                    <ul class="space-y-3">
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('Drama Guild'); return false;">Drama Guild</a></li>
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('Photography Club'); return false;">Photography Club</a></li>
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('International Student Union'); return false;">International Student Union</a></li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg transition duration-300 card-hover">
+                    <h3 class="text-2xl font-bold text-primary-color mb-3">Recreation & Sports</h3>
+                    <ul class="space-y-3">
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('Outdoor Adventure Club'); return false;">Outdoor Adventure Club</a></li>
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('Chess & Strategy'); return false;">Chess & Strategy</a></li>
+                        <li class="border-b pb-2"><a href="#" class="hover:text-primary-dark" onclick="showClubDetailsModal('E-Sports Society'); return false;">E-Sports Society</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="events" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-8">Upcoming Events</h2>
+
+            <div id="events-creation-form" class="hidden bg-white p-6 rounded-xl shadow-lg mb-8 border-t-4 border-green-600 max-w-2xl mx-auto">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Create New Event</h3>
+                <form id="new-event-form" onsubmit="handleNewEvent(event)">
+                    <div class="space-y-4">
+                        <input type="text" id="event-title" placeholder="Event Title" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <textarea id="event-description" placeholder="Description" rows="3" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color"></textarea>
+                        <input type="date" id="event-date" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <input type="time" id="event-time" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <input type="text" id="event-location" placeholder="Location (e.g., Aud. Room 101)" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-green-600 text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-green-700 transition">
+                        Publish Event
+                    </button>
+                </form>
+            </div>
+            
+            <div id="events-content-organizer" class="hidden bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-8 rounded-lg shadow-inner">
+                <h3 class="text-2xl font-bold text-yellow-700 mb-2">Organizer Event Management</h3>
+                <p class="text-gray-700">You can manage the events for your club (<span id="organizer-club-name" class="font-semibold"></span>). Click 'Create New Event' to start!</p>
+                <div class="mt-3 flex space-x-4">
+                    <button class="bg-yellow-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-yellow-700 transition" onclick="showEventCreationForm()">
+                        Create New Event
+                    </button>
+                </div>
+            </div>
+
+            <div id="events-list" class="space-y-6">
+                <p id="loading-events">Loading events...</p>
+            </div>
+        </section>
+        
+        <section id="profile" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-8">My Profile & Account</h2>
+            
+            <div class="bg-white p-8 rounded-xl shadow-xl max-w-4xl mx-auto">
+                <h3 class="text-2xl font-bold text-primary-color mb-4">Account Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-lg">
+                    <p><strong>Name:</strong> <span id="profile-name">Not Logged In</span></p>
+                    <p><strong>Email:</strong> <span id="profile-email">N/A</span></p>
+                    <p><strong>Role:</strong> <span id="profile-role">Guest</span></p>
+                    <p id="profile-club-container"><strong>Club Head of:</strong> <span id="profile-club-name">N/A</span></p>
+                </div>
+                
+                <hr class="my-6">
+                
+                <div id="organizer-management-panel" class="hidden">
+                    <h3 class="text-2xl font-bold text-yellow-700 mb-4">Membership Requests (Techopark)</h3>
+                    <div id="membership-requests-list" class="space-y-4">
+                        <div class="bg-gray-100 p-4 rounded-lg flex justify-between items-center">
+                            <p class="font-medium">Student: Alice Johnson (<span class="text-sm text-gray-500">alice@univ.edu</span>)</p>
+                            <div>
+                                <button class="bg-green-500 text-white px-3 py-1 rounded-full text-sm hover:bg-green-600 transition" onclick="handleMembershipRequest('Alice Johnson', 'accept')">Accept</button>
+                                <button class="bg-red-500 text-white px-3 py-1 rounded-full text-sm hover:bg-red-600 transition ml-2" onclick="handleMembershipRequest('Alice Johnson', 'decline')">Decline</button>
+                            </div>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-lg flex justify-between items-center">
+                            <p class="font-medium">Student: Bob Williams (<span class="text-sm text-gray-500">bob@univ.edu</span>)</p>
+                            <div>
+                                <button class="bg-green-500 text-white px-3 py-1 rounded-full text-sm hover:bg-green-600 transition" onclick="handleMembershipRequest('Bob Williams', 'accept')">Accept</button>
+                                <button class="bg-red-500 text-white px-3 py-1 rounded-full text-sm hover:bg-red-600 transition ml-2" onclick="handleMembershipRequest('Bob Williams', 'decline')">Decline</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p id="no-requests-msg" class="mt-4 text-gray-500 hidden">No pending membership requests at this time.</p>
+                </div>
+                
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 mt-6">Update Profile</h3>
+                <form onsubmit="handleProfileUpdate(event)">
+                    <div class="space-y-4 max-w-md">
+                        <input type="text" id="update-name" placeholder="Full Name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <input type="password" id="update-password" placeholder="New Password (optional)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-primary-color text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-primary-dark transition max-w-md">
+                        Save Changes
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section id="about" class="section-container pt-10 pb-20">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-8">About the SduLife Portal</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg max-w-4xl mx-auto">
+                <p class="text-lg text-gray-700 mb-6">
+                    The **SduLife Portal** was established to centralize the vibrant student life at our university. Our mission is to make it easy for every student to find their passion, connect with like-minded peers, and maximize their campus experience.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="auth-modal" class="fixed inset-0 hidden modal-backdrop items-center justify-center z-50 transition-opacity duration-300">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-sm mx-4 transform transition-transform duration-300 scale-95 md:scale-100">
+            
+            <div class="flex mb-6 border-b">
+                <button class="auth-tab p-3 text-lg font-semibold text-gray-500 hover:text-primary-color transition" data-view="login" onclick="showAuthView('login')">Login</button>
+                <button class="auth-tab p-3 text-lg font-semibold text-gray-500 hover:text-primary-color transition" data-view="register" onclick="showAuthView('register')">Register</button>
+            </div>
+
+            <div id="auth-view-login" class="auth-view">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Sign In</h3>
+                <form onsubmit="handleLogin(event)">
+                    <div class="space-y-4">
+                        <input type="email" id="login-email" placeholder="Email Address" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <input type="password" id="login-password" placeholder="Password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-primary-color text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-primary-dark transition">
+                        Log In
+                    </button>
+                </form>
+            </div>
+
+            <div id="auth-view-register" class="auth-view hidden">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Create Account</h3>
+                <form onsubmit="handleRegister(event)">
+                    <div class="space-y-4">
+                        <input type="text" id="register-name" placeholder="Full Name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <input type="email" id="register-email" placeholder="Email Address" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        <input type="password" id="register-password" placeholder="Password (min 6 chars)" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color">
+                        
+                        <div class="pt-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select Your Role</label>
+                            <select id="register-role" required class="w-full p-3 border border-gray-300 rounded-lg bg-white focus:ring-primary-color focus:border-primary-color">
+                                <option value="participant">Student (Join Clubs/Events)</option>
+                                <option value="organizer">Club Head (Create Events/Manage Members)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="mt-6 w-full bg-green-600 text-white p-3 rounded-lg text-lg font-semibold shadow-md hover:bg-green-700 transition">
+                        Register
+                    </button>
+                </form>
+            </div>
+            
+            <button class="mt-6 w-full text-gray-500 hover:text-gray-700 transition" onclick="hideAuthModal()">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 text-center">
+            <p class="text-lg font-bold mb-2">SduLife Portal</p>
+            <p class="text-sm text-gray-400">&copy; 2025 University Student Life. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Global State Management (These will be updated by Firebase/Simulation) ---
+        window.currentUserRole = 'guest'; // 'guest', 'participant' (student), or 'organizer' (club head)
+        window.currentUserName = '';
+        window.currentUserEmail = '';
+        window.messageTimeout = null;
+        window.currentClubName = 'Techopark'; // Organizer's club name for simulation
+
+        // --- Simulated Data Stores ---
+        window.clubDetails = {
+            'Techopark': { description: 'The official club for all things tech: coding, robotics, and AI research. We host regular workshops and the annual campus hackathon.', category: 'Academic & Career', head: 'Alex Smith', members: 42 },
+            'Art club': { description: 'A creative space for students interested in visual arts, including painting, digital design, and sculpture. No experience needed!', category: 'Cultural & Creative Arts', head: 'Maya Lee', members: 60 },
+            'Vision club': { description: 'Dedicated to community service, outreach, and volunteering. Making a positive impact in the local community and beyond.', category: 'Social & Service', head: 'Ben Carter', members: 110 },
+            'Debate club': { description: 'Practice and compete in public speaking, argumentation, and policy debate. Sharpen your critical thinking skills.', category: 'Academic & Career', head: 'Sarah Kim', members: 35 },
+            'Engineering Club': { description: 'Focuses on practical engineering projects and connecting students with industry professionals.', category: 'Academic & Career', head: 'John Doe', members: 80 },
+            'Business & Finance': { description: 'Workshops on investment, financial modeling, and networking with business leaders.', category: 'Academic & Career', head: 'Jane Foster', members: 90 },
+            'Pre-Med Society': { description: 'Support and resources for students on the pre-medical track. Includes shadowing and MCAT prep.', category: 'Academic & Career', head: 'Dr. Evelyn Reed (Advisor)', members: 75 },
+            // Add other clubs for completeness
+            'Drama Guild': { description: 'Presents several major and minor theatrical productions throughout the academic year.', category: 'Cultural & Creative Arts', head: 'Chloe Adams', members: 40 },
+            'Photography Club': { description: 'Weekly photo walks, editing workshops, and gallery exhibitions.', category: 'Cultural & Creative Arts', head: 'Ethan White', members: 50 },
+            'International Student Union': { description: 'A community for international students and a bridge for cultural exchange.', category: 'Cultural & Creative Arts', head: 'Lin Wang', members: 150 },
+            'Outdoor Adventure Club': { description: 'Organizes hiking, camping, and rock climbing trips in the local area.', category: 'Recreation & Sports', head: 'Jake Hill', members: 120 },
+            'Chess & Strategy': { description: 'Weekly casual and competitive chess tournaments and strategy game nights.', category: 'Recreation & Sports', head: 'Maria Lopez', members: 65 },
+            'E-Sports Society': { description: 'Organizes campus-wide video game tournaments and competitive teams for popular titles.', category: 'Recreation & Sports', head: 'Kyle Green', members: 180 },
+        };
+        
+        window.clubEvents = [
+            { id: 1, title: 'Campus-Wide Hackathon', description: 'Hosted by the Techopark club. Build, learn, and win prizes! Open to all majors.', date: '2025-10-28', time: '18:00', location: 'University Auditorium - Room 101', rsvps: 124, club: 'Techopark' },
+            { id: 2, title: 'Autumn Photography Workshop', description: 'Learn composition and lighting techniques for fall landscapes. Bring your camera!', date: '2025-11-05', time: '10:00', location: 'Arts Building - Studio B', rsvps: 45, club: 'Photography Club' },
+        ];
+
+
+        // --- Utility Functions ---
+
+        function alertMessage(message) {
+            const messageBox = document.getElementById('message-box');
+            const messageContent = document.getElementById('message-content');
+            
+            if (window.messageTimeout) {
+                clearTimeout(window.messageTimeout);
+            }
+
+            messageContent.textContent = message;
+            messageBox.classList.remove('hidden', 'opacity-0');
+            messageBox.classList.add('opacity-100');
+
+            window.messageTimeout = setTimeout(() => {
+                closeMessageBox();
+            }, 4000);
+        }
+
+        function closeMessageBox() {
+            const messageBox = document.getElementById('message-box');
+            messageBox.classList.remove('opacity-100');
+            messageBox.classList.add('opacity-0');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 300);
+        }
+        
+        // --- Club Details Modal Functions (New) ---
+        
+        function showClubDetailsModal(clubName) {
+            const club = window.clubDetails[clubName];
+            if (!club) {
+                alertMessage(`Details for club "${clubName}" not found.`);
+                return;
+            }
+
+            document.getElementById('club-modal-title').textContent = clubName;
+            document.getElementById('club-modal-description').textContent = club.description;
+            document.getElementById('club-modal-category').textContent = club.category;
+            document.getElementById('club-modal-head').textContent = club.head;
+            document.getElementById('club-modal-members').textContent = club.members;
+            
+            // Show/Hide Join button based on login status
+            const joinButton = document.getElementById('join-club-button');
+            if (window.currentUserRole === 'guest') {
+                joinButton.textContent = 'Login to Request to Join';
+                joinButton.onclick = () => { hideClubDetailsModal(); showAuthModal('login'); };
+            } else {
+                joinButton.textContent = `Request to Join ${clubName}`;
+                joinButton.onclick = () => simulateJoinClub(clubName);
+            }
+
+            document.getElementById('club-details-modal').classList.remove('hidden');
+            document.getElementById('club-details-modal').classList.add('flex');
+        }
+
+        function hideClubDetailsModal() {
+            document.getElementById('club-details-modal').classList.add('hidden');
+            document.getElementById('club-details-modal').classList.remove('flex');
+        }
+        
+        function simulateJoinClub(clubName) {
+            hideClubDetailsModal();
+            alertMessage(`Successfully sent a membership request to the ${clubName} club head! You'll be notified of the decision.`);
+        }
+        
+        // --- Event Creation Functions (New) ---
+        
+        function showEventCreationForm() {
+            if (window.currentUserRole === 'organizer') {
+                document.getElementById('events-creation-form').classList.remove('hidden');
+                document.getElementById('events-content-organizer').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alertMessage("You must be logged in as a Club Head (Organizer) to create an event.");
+            }
+        }
+        
+        function hideEventCreationForm() {
+            document.getElementById('events-creation-form').classList.add('hidden');
+        }
+        
+        function handleNewEvent(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('event-title').value.trim();
+            const description = document.getElementById('event-description').value.trim();
+            const date = document.getElementById('event-date').value;
+            const time = document.getElementById('event-time').value;
+            const location = document.getElementById('event-location').value.trim();
+            
+            const newEvent = {
+                id: Date.now(),
+                title: title,
+                description: description,
+                date: date,
+                time: time,
+                location: location,
+                rsvps: 0,
+                club: window.currentClubName // Club of the logged-in organizer
+            };
+            
+            window.clubEvents.unshift(newEvent); // Add to the start of the list
+            document.getElementById('new-event-form').reset();
+            hideEventCreationForm();
+            renderEventsList();
+            alertMessage(`Event "${title}" successfully published for ${window.currentClubName}!`);
+        }
+        
+        // --- Event Rendering Loop (New) ---
+
+        function renderEventsList() {
+            const eventList = document.getElementById('events-list');
+            eventList.innerHTML = ''; // Clear existing list
+            
+            if (window.clubEvents.length === 0) {
+                eventList.innerHTML = '<p class="text-lg text-gray-500 text-center">No upcoming events scheduled at this time.</p>';
+                return;
+            }
+
+            window.clubEvents.forEach(event => {
+                const eventDate = new Date(`${event.date}T${event.time}`);
+                const dateNum = eventDate.getDate();
+                const dateMonth = eventDate.toLocaleString('default', { month: 'short' }).toUpperCase();
+                const timeString = eventDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                
+                const isOrganizerEvent = window.currentUserRole === 'organizer' && event.club === window.currentClubName;
+                const organizerStatusHTML = isOrganizerEvent 
+                    ? `<span class="organizer-status text-sm ml-4 text-yellow-700 font-bold">(RSVPs: ${event.rsvps})</span>` 
+                    : '';
+                const dateColor = isOrganizerEvent ? 'bg-green-600' : 'bg-primary-color'; // Highlight organizer's events
+
+                const eventCardHTML = `
+                    <div class="flex flex-col md:flex-row bg-white rounded-xl shadow-lg p-6 transition duration-300 card-hover">
+                        <div class="flex-shrink-0 w-full md:w-32 ${dateColor} text-white rounded-lg p-4 text-center mb-4 md:mb-0 md:mr-6">
+                            <p class="text-3xl font-bold">${dateNum}</p>
+                            <p class="text-sm">${dateMonth}</p>
+                            <p class="text-xs mt-1">${timeString.replace(' ', '')}</p>
+                        </div>
+                        <div class="flex-grow">
+                            <h3 class="text-2xl font-semibold text-gray-800">${event.title}</h3>
+                            <p class="text-gray-600 mt-1">${event.description}</p>
+                            <p class="text-sm text-gray-500 mt-2">Hosted by: **${event.club}** | Location: ${event.location}</p>
+                            <button class="mt-3 text-sm font-medium text-primary-dark hover:underline" onclick="alertMessage('RSVP link simulated for ${event.title}'); return false;">RSVP Now &rarr;</button>
+                            ${organizerStatusHTML}
+                        </div>
+                    </div>
+                `;
+                eventList.innerHTML += eventCardHTML;
+            });
+        }
+        
+        // --- Profile Management Functions (New) ---
+
+        function renderProfileSection() {
+            document.getElementById('profile-name').textContent = window.currentUserName || 'N/A';
+            document.getElementById('profile-email').textContent = window.currentUserEmail || 'N/A';
+            document.getElementById('profile-role').textContent = window.currentUserRole.charAt(0).toUpperCase() + window.currentUserRole.slice(1);
+            
+            const clubContainer = document.getElementById('profile-club-container');
+            const managementPanel = document.getElementById('organizer-management-panel');
+            
+            if (window.currentUserRole === 'organizer') {
+                document.getElementById('profile-club-name').textContent = window.currentClubName;
+                clubContainer.classList.remove('hidden');
+                managementPanel.classList.remove('hidden');
+            } else {
+                clubContainer.classList.add('hidden');
+                managementPanel.classList.add('hidden');
+            }
+            
+            renderMembershipRequests();
+        }
+
+        // Simulated Membership Request Management
+        window.pendingRequests = [
+            { id: 101, name: 'Alice Johnson', email: 'alice@univ.edu' },
+            { id: 102, name: 'Bob Williams', email: 'bob@univ.edu' },
+        ];
+        
+        function renderMembershipRequests() {
+            const list = document.getElementById('membership-requests-list');
+            list.innerHTML = '';
+            
+            if (window.pendingRequests.length === 0) {
+                document.getElementById('no-requests-msg').classList.remove('hidden');
+                return;
+            }
+            
+            document.getElementById('no-requests-msg').classList.add('hidden');
+            
+            window.pendingRequests.forEach(req => {
+                const reqHTML = `
+                    <div id="req-${req.id}" class="bg-gray-100 p-4 rounded-lg flex justify-between items-center transition duration-300">
+                        <p class="font-medium">Student: ${req.name} (<span class="text-sm text-gray-500">${req.email}</span>)</p>
+                        <div>
+                            <button class="bg-green-500 text-white px-3 py-1 rounded-full text-sm hover:bg-green-600 transition" onclick="handleMembershipRequest(${req.id}, 'accept')">Accept</button>
+                            <button class="bg-red-500 text-white px-3 py-1 rounded-full text-sm hover:bg-red-600 transition ml-2" onclick="handleMembershipRequest(${req.id}, 'decline')">Decline</button>
+                        </div>
+                    </div>
+                `;
+                list.innerHTML += reqHTML;
+            });
+        }
+        
+        function handleMembershipRequest(id, action) {
+            const requestIndex = window.pendingRequests.findIndex(r => r.id === id);
+            if (requestIndex === -1) return;
+            
+            const studentName = window.pendingRequests[requestIndex].name;
+            window.pendingRequests.splice(requestIndex, 1); // Remove request
+            
+            if (action === 'accept') {
+                alertMessage(`Successfully **ACCEPTED** ${studentName}'s request to join ${window.currentClubName}.`);
+            } else {
+                alertMessage(`Successfully **DECLINED** ${studentName}'s request to join ${window.currentClubName}.`);
+            }
+            
+            renderMembershipRequests();
+        }
+        
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+            if (window.currentUserRole === 'guest') {
+                alertMessage("Please login to update your profile.");
+                return;
+            }
+            
+            const newName = document.getElementById('update-name').value.trim();
+            const newPassword = document.getElementById('update-password').value.trim();
+
+            if (newName && newName !== window.currentUserName) {
+                // Simulate updating display name
+                window.currentUserName = newName;
+            }
+            
+            if (newPassword && newPassword.length >= 6) {
+                // Simulate password update
+                alertMessage("Password update initiated (Firebase logic would execute here).");
+            } else if (newPassword && newPassword.length < 6) {
+                alertMessage("New password must be at least 6 characters long.");
+                return;
+            }
+            
+            document.getElementById('update-name').value = '';
+            document.getElementById('update-password').value = '';
+            
+            window.updateUIBasedOnRole();
+            renderProfileSection(); // Rerender profile info with new name
+            alertMessage("Profile information successfully updated.");
+        }
+
+
+        // --- Auth Modal Functions ---
+
+        function showAuthView(view) {
+            document.querySelectorAll('.auth-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`auth-view-${view}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                if (tab.dataset.view === view) {
+                    tab.classList.add('active-link');
+                } else {
+                    tab.classList.remove('active-link');
+                }
+            });
+        }
+
+        function showAuthModal(view = 'login') {
+            if (window.currentUserRole !== 'guest') {
+                // If already logged in, show a confirmation box to logout (since we cannot use confirm())
+                alertMessage(`You are currently logged in as ${window.currentUserName}. Please click 'Logout' in the header to switch accounts.`);
+                return;
+            }
+            showAuthView(view);
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-modal').classList.add('flex');
+        }
+
+        function hideAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('flex');
+        }
+
+        // --- Authentication Handlers (SIMULATED) ---
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const role = document.getElementById('register-role').value;
+
+            // Client-side Validation
+            if (!email.includes('@')) {
+                alertMessage("Please enter a valid email address.");
+                return;
+            }
+            if (password.length < 6) {
+                alertMessage("Password must be at least 6 characters long.");
+                return;
+            }
+            
+            // SIMULATION of successful registration
+            window.currentUserRole = role;
+            window.currentUserName = name;
+            window.currentUserEmail = email;
+            
+            window.updateUIBasedOnRole();
+            hideAuthModal();
+            navigateTo('home');
+            alertMessage(`Registration successful! Welcome, ${name}, as a ${role.toUpperCase()}.`);
+            
+            // In a real app, this would call window.registerUser(name, email, password, role);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            // Basic client-side check
+            if (!email || !password) {
+                 alertMessage("Please enter both email and password.");
+                return;
+            }
+
+            // SIMULATION: Log in with different hardcoded roles
+            let role = 'participant'; // Default is participant (student)
+            let name = 'University Student';
+            
+            if (email === 'head@techopark.com' && password === '123456') {
+                role = 'organizer';
+                name = 'Alex Smith';
+            } else if (email === 'student@univ.edu' && password === '123456') {
+                role = 'participant';
+                name = 'Jane Doe';
+            } else if (email === 'test@example.com' && password === '123456') {
+                role = 'participant';
+                name = 'Test User';
+            } else {
+                alertMessage("SIMULATION: Invalid login credentials. Use 'head@techopark.com' or 'student@univ.edu' with password '123456'.");
+                return;
+            }
+
+            window.currentUserRole = role;
+            window.currentUserName = name;
+            window.currentUserEmail = email;
+            
+            window.updateUIBasedOnRole();
+            hideAuthModal();
+            navigateTo('home');
+            alertMessage(`Login successful! Welcome back, ${name}.`);
+
+            // In a real app, this would call window.loginUser(email, password);
+        }
+        
+        window.logoutUser = async () => {
+            // SIMULATION of logout
+            window.currentUserRole = 'guest';
+            window.currentUserName = '';
+            window.currentUserEmail = '';
+            window.updateUIBasedOnRole();
+            navigateTo('home');
+            alertMessage('You have been successfully logged out.');
+            
+            // In a real app, this would call await signOut(window.auth);
+        };
+
+
+        // --- UI/Role Update Functions (Called by Firebase listener/Simulation) ---
+
+        window.updateUIBasedOnRole = function() {
+            const authButton = document.getElementById('auth-button');
+            const userStatus = document.getElementById('user-status');
+            const homeOrganizer = document.getElementById('home-content-organizer');
+            const homeGuest = document.getElementById('home-content-guest');
+            const eventsOrganizer = document.getElementById('events-content-organizer');
+            const profileNavLink = document.getElementById('profile-nav-link');
+            const profileMobileLink = document.getElementById('profile-mobile-link');
+            
+            // 1. Header Button & Status
+            if (window.currentUserRole === 'guest' || !window.currentUserName) {
+                authButton.textContent = 'Login/Register';
+                authButton.onclick = () => showAuthModal('login');
+                userStatus.classList.add('hidden');
+                userStatus.textContent = '';
+                profileNavLink.classList.add('hidden');
+                profileMobileLink.classList.add('hidden');
+            } else {
+                authButton.textContent = 'Logout';
+                authButton.onclick = window.logoutUser;
+                userStatus.textContent = `Hello, ${window.currentUserName.split(' ')[0]} (${window.currentUserRole.substring(0, 3)})`;
+                userStatus.classList.remove('hidden');
+                profileNavLink.classList.remove('hidden');
+                profileMobileLink.classList.remove('hidden');
+            }
+            
+            // 2. Home Content Toggle
+            if (window.currentUserRole === 'organizer') {
+                homeOrganizer.classList.remove('hidden');
+                homeGuest.classList.add('hidden');
+                document.getElementById('welcome-organizer').textContent = `Welcome, ${window.currentUserName.split(' ')[0]} (Club Head of ${window.currentClubName})!`;
+            } else {
+                homeOrganizer.classList.add('hidden');
+                homeGuest.classList.remove('hidden');
+            }
+
+            // 3. Events Content Toggle (Organizer View)
+            if (window.currentUserRole === 'organizer') {
+                eventsOrganizer.classList.remove('hidden');
+                document.getElementById('organizer-club-name').textContent = window.currentClubName;
+            } else {
+                eventsOrganizer.classList.add('hidden');
+                hideEventCreationForm(); // Hide form if logging out
+            }
+            
+            // 4. Update dynamic elements
+            renderEventsList();
+            renderProfileSection();
+        };
+
+        // --- Navigation Functions ---
+
+        function navigateTo(sectionId) {
+            // 1. Hide all sections
+            document.querySelectorAll('.section-container').forEach(section => {
+                section.style.display = 'none';
+                section.classList.remove('active-section');
+            });
+
+            // 2. Show the requested section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+                targetSection.classList.add('active-section');
+                window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top on navigation
+            }
+
+             // 3. Update active link in navbar
+             document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active-link');
+                // A simplified way to check the link's target section
+                if (link.onclick.toString().includes(`MapsTo('${sectionId}')`)) {
+                    link.classList.add('active-link');
+                }
+            });
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial setup: show home and update UI state (which defaults to guest)
+            window.updateUIBasedOnRole();
+            navigateTo('home');
+
+            // Attach toggle listener to mobile button
+            document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+        });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Note: The Firebase logic below is retained for structural completeness as requested, 
+        // but the core auth functions (loginUser, registerUser, logoutUser) in the outer script
+        // have been **SIMULATED** to allow the new features (Profiles, Events Loop, Requests) 
+        // to be tested and functional without a real Firebase configuration.
+
+        // Global Firebase vars, exposed to the main script
+        window.db = null;
+        window.auth = null;
+        window.userId = null;
+        window.appId = null;
+
+        // --- Core Firebase Initialization and Auth ---
+
+        const initFirebase = async () => {
+            try {
+                // Firestore Logging (Mandatory)
+                setLogLevel('Debug');
+                
+                // 1. Get Config and App ID (Mandatory Global Variables)
+                const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+                window.appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+                if (!firebaseConfig) {
+                    console.error("Firebase configuration is missing.");
+                    //window.alertMessage("Error: Firebase configuration not found. Authentication will not work.");
+                    //return; // Return here to prevent firebase init if config is missing
+                }
+                
+                // *** SIMULATION NOTE: Skipping Firebase initialization due to missing config, relying on JS simulation above ***
+                if (!firebaseConfig) return;
+
+                // 2. Initialize App and Services
+                const app = initializeApp(firebaseConfig);
+                window.db = getFirestore(app);
+                window.auth = getAuth(app);
+
+                // 3. Authenticate User (Use custom token or anonymous login)
+                if (initialAuthToken) {
+                    await signInWithCustomToken(window.auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(window.auth);
+                }
+
+                // 4. Set up Auth State Listener
+                onAuthStateChanged(window.auth, async (user) => {
+                    if (user) {
+                        window.userId = user.uid;
+                        // await fetchUserProfile(user); // Real profile fetch
+                        
+                        // SIMULATION OVERRIDE: Prevent real auth from overwriting manual simulation state
+                        // The manual simulation handles setting window.currentUserRole and window.currentUserName.
+                    } else {
+                        // User logged out or initialization failed to find a valid user
+                        window.userId = null;
+                        // window.currentUserRole = 'guest'; // Handled by outer script's logout simulation
+                        // window.currentUserName = '';
+                        // window.updateUIBasedOnRole();
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                // window.alertMessage(`A fatal error occurred during initialization: ${error.message}`);
+            }
+        };
+
+        // --- Firestore Functions ---
+        
+        // Path: /artifacts/{appId}/users/{userId}/userProfile/{documentId}
+        const getUserProfileDocRef = (uid) => {
+            return doc(window.db, 'artifacts', window.appId, 'users', uid, 'userProfile', uid);
+        };
+
+        // NOTE: The actual Firebase auth functions (registerUser, loginUser, logoutUser) 
+        // are commented out/skipped here because they are being SIMULATED in the main script 
+        // block to enable testing the new UI features without a live Firebase backend.
+
+        // Initialize Firebase when the script loads
+        // initFirebase();
+    </script>
+</body>
+</html>
